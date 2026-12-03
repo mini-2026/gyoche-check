@@ -769,3 +769,68 @@
 
     return-void
 .end method
+
+.method public exactOk()Z
+    .locals 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x1f
+
+    if-lt v0, v1, :yes
+
+    :try_start_0
+    iget-object v0, p0, Lcom/gyoche/check/MainActivity$Bridge;->this$0:Lcom/gyoche/check/MainActivity;
+
+    const-string v1, "alarm"
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/app/AlarmManager;
+
+    invoke-virtual {v0}, Landroid/app/AlarmManager;->canScheduleExactAlarms()Z
+
+    move-result v0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v0
+
+    :catch_0
+    :yes
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method public exactAsk()V
+    .locals 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    :try_start_0
+    iget-object v0, p0, Lcom/gyoche/check/MainActivity$Bridge;->this$0:Lcom/gyoche/check/MainActivity;
+
+    new-instance v1, Landroid/content/Intent;
+
+    const-string v2, "android.settings.REQUEST_SCHEDULE_EXACT_ALARM"
+
+    const-string v3, "package:com.gyoche.check"
+
+    invoke-static {v3}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v3
+
+    invoke-direct {v1, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method

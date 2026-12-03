@@ -1061,7 +1061,7 @@
 
     move-result-object v2
 
-    invoke-virtual {p1, v11, v0, v1, v2}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {p1, v11, v0, v1, v2}, Lcom/gyoche/check/Reminder;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     :cond_8
     const-string p1, "3\uc2dc\uac04 \ub4a4\uc5d0 \ub2e4\uc2dc \uc54c\ub824 \ub4dc\ub9b4\uac8c\uc694. \ubc24\uc774\uba74 \uc544\uce68 8\uc2dc\uc5d0 \uc54c\ub824 \ub4dc\ub824\uc694"
@@ -2219,7 +2219,7 @@
 
     move-result-wide v2
 
-    invoke-virtual {v0, v6, v2, v3, v1}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    invoke-static {v0, v6, v2, v3, v1}, Lcom/gyoche/check/Reminder;->x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
 
     return-void
 .end method
@@ -3795,4 +3795,21 @@
 
     :ok
     return-wide p0
+.end method
+
+# 정확한 알림: 허용돼 있으면 제시간에, 아니면 예전 방식(조금 늦을 수 있음)으로
+.method public static x(Landroid/app/AlarmManager;IJLandroid/app/PendingIntent;)V
+    .locals 0
+
+    :try_start_0
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/app/AlarmManager;->setExactAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+
+    return-void
 .end method
