@@ -1049,6 +1049,10 @@
 
     add-long/2addr v0, v2
 
+    invoke-static {v0, v1}, Lcom/gyoche/check/Reminder;->quietAdj(J)J
+
+    move-result-wide v0
+
     const/16 v2, 0xd
 
     const/4 v3, 0x0
@@ -1060,7 +1064,7 @@
     invoke-virtual {p1, v11, v0, v1, v2}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
 
     :cond_8
-    const-string p1, "3\uc2dc\uac04 \ub4a4\uc5d0 \ub2e4\uc2dc \uc54c\ub824 \ub4dc\ub9b4\uac8c\uc694"
+    const-string p1, "3\uc2dc\uac04 \ub4a4\uc5d0 \ub2e4\uc2dc \uc54c\ub824 \ub4dc\ub9b4\uac8c\uc694. \ubc24\uc774\uba74 \uc544\uce68 8\uc2dc\uc5d0 \uc54c\ub824 \ub4dc\ub824\uc694"
 
     goto :goto_1
 
@@ -3731,4 +3735,64 @@
     move-result-object p0
 
     return-object p0
+.end method
+
+.method static quietAdj(J)J
+    .locals 4
+
+    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0, p1}, Ljava/util/Calendar;->setTimeInMillis(J)V
+
+    const/16 v1, 0xb
+
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+
+    move-result v1
+
+    const/4 v2, 0x7
+
+    if-lt v1, v2, :early
+
+    const/16 v2, 0x16
+
+    if-lt v1, v2, :ok
+
+    const/4 v2, 0x5
+
+    const/4 v3, 0x1
+
+    invoke-virtual {v0, v2, v3}, Ljava/util/Calendar;->add(II)V
+
+    :early
+    const/16 v2, 0xb
+
+    const/16 v3, 0x8
+
+    invoke-virtual {v0, v2, v3}, Ljava/util/Calendar;->set(II)V
+
+    const/4 v3, 0x0
+
+    const/16 v2, 0xc
+
+    invoke-virtual {v0, v2, v3}, Ljava/util/Calendar;->set(II)V
+
+    const/16 v2, 0xd
+
+    invoke-virtual {v0, v2, v3}, Ljava/util/Calendar;->set(II)V
+
+    const/16 v2, 0xe
+
+    invoke-virtual {v0, v2, v3}, Ljava/util/Calendar;->set(II)V
+
+    invoke-virtual {v0}, Ljava/util/Calendar;->getTimeInMillis()J
+
+    move-result-wide v0
+
+    return-wide v0
+
+    :ok
+    return-wide p0
 .end method
