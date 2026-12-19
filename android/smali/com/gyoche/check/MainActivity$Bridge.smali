@@ -311,13 +311,24 @@
 
     invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result p1
+    move-result v2
 
-    if-eqz p1, :cond_1
+    if-eqz v2, :cond_1
 
     goto :goto_0
 
     :cond_1
+    const-string v1, "place"
+
+    invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_place
+
+    goto :goto_0
+
+    :cond_place
     const-string v1, "receipt"
 
     :goto_0
