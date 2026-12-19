@@ -585,6 +585,19 @@
     goto :goto_0
 
     :cond_2
+    const-string v0, "place"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_place
+
+    const-string v0, "\uc7a5\uc18c \uc815\ubcf4 \uc77d\uae30 (\uc9c0\ub3c4 \uc571 \ucea1\ucc98)"
+
+    goto :goto_0
+
+    :cond_place
     const-string v0, "\uc601\uc218\uc99d \ucc0d\uae30"
 
     :goto_0
@@ -3159,6 +3172,19 @@
     goto :goto_0
 
     :cond_1
+    const-string v0, "place"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_place
+
+    const-string v0, "\uc7a5\uc18c \uc815\ubcf4 \uc77d\ub294 \uc911\u2026"
+
+    goto :goto_0
+
+    :cond_place
     const-string v0, "\uc601\uc218\uc99d \uc77d\ub294 \uc911\u2026"
 
     :goto_0
