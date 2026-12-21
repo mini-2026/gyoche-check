@@ -4720,6 +4720,24 @@
     :goto_1
     invoke-virtual {p1, v2}, Landroid/webkit/WebView;->setBackgroundColor(I)V
 
+    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 p1, 0x1d
+
+    if-lt v2, p1, :cond_nofd
+
+    iget-object p1, p0, Lcom/gyoche/check/MainActivity;->web:Landroid/webkit/WebView;
+
+    invoke-virtual {p1, v1}, Landroid/view/View;->setForceDarkAllowed(Z)V
+
+    invoke-virtual {p1}, Landroid/webkit/WebView;->getSettings()Landroid/webkit/WebSettings;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v1}, Landroid/webkit/WebSettings;->setForceDark(I)V
+
+    :cond_nofd
+
     iget-object p1, p0, Lcom/gyoche/check/MainActivity;->web:Landroid/webkit/WebView;
 
     invoke-virtual {p1}, Landroid/webkit/WebView;->getSettings()Landroid/webkit/WebSettings;
