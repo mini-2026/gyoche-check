@@ -328,6 +328,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 /* ── 다크 모드 ── */
 /* 브라우저·폰의 '웹페이지 어둡게'가 화면을 억지로 바꾸지 않게: 앱이 밝게·어둡게를 직접 고른다고 알림 */
 :root:not([data-theme="dark"]) { color-scheme: only light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { color-scheme: dark; --bg: #151917; } }
 :root { --on-ink: #FFFFFF; --food-soft: #FBE9DD; --clothes-soft: #E4EAF8; --daily-soft: #DDF1F1; --car-soft: #ECE6FA; --dday: #CC4F7A; --dday-soft: #FAE3EC; --nav-bg: rgba(255,255,255,.96); --grab: #CFCAC0; --seg: #EAE6DD; --veil: rgba(246,244,239,.9); }
 :root[data-theme="dark"] {
   color-scheme: dark;
