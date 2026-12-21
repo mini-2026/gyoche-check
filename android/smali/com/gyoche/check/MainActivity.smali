@@ -4710,7 +4710,7 @@
 
     if-eqz v2, :cond_2
 
-    const v2, -0xeae6e9
+    const v2, -0x90b11
 
     goto :goto_1
 
