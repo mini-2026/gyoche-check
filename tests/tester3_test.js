@@ -87,5 +87,30 @@ const base = (o) => Object.assign({ items: [], events: [], shop: [], prices: [],
   await p.tab('clothes'); await wear(); await p.waitForTimeout(200); await p.click('.sheet [data-x]'); await p.waitForTimeout(200); ok('안 고르면 그냥 닫힘', !(await p.locator('.sheet').count()), 1);
   await wear(); await p.waitForTimeout(200); await p.click('[data-wid=j]'); await p.waitForTimeout(200); await p.click('.sheet [data-x]'); ok('고르고 닫으면 물어봄', await p.locator('.leave-ask').isVisible(), 0); await p.locator('.la-save').click(); await p.waitForTimeout(200);
   s = await p.S(); ok('입은 옷 저장', JSON.stringify(s.wear).includes('"j"'), s.wear); await p.end('옷');
+  // ── 남은 문제 6가지 ──
+  p = await open(base({ items: [food('i1', '우유'), food('i2', '두부')], places: [{ id: 'pl1', name: '동네의원', h: ['', '', '', '', '', '', ''], hnote: '둘째 화요일 쉼' }] }), { now: '2026-12-29T10:00:00+09:00' });
+  const top = await p.evaluate(() => document.querySelector('#app .item').getBoundingClientRect().top); ok('첫 음식이 화면 위 60% 안', top < 740 * 0.6, top);
+  ok('0개뿐인 이번 달 줄 숨김', !(await p.locator('#app').innerText()).includes('이번 달 버린'), 1);
+  const g = await p.evaluate(() => { const G = GC, t = '2026-12-29';
+    const e = (...l) => (G.parseExpiry(l, t) || {}).date || null, v = (x) => G.parseVoice(x, t)[0], c = (n) => (G.guess(n) || {}).cat;
+    return { d1: e('유통기한 12.30'), d2: e('소비기한 1월 3일'), d3: e('유통기한', '01.05'), d4: e('유통기한 2027.02.01'), d5: e('제조 12.20'), d6: e('유통기한 별도표기 1.5L'), d7: e('제조일 12.20 유통기한 1.10'), d8: e('12.30'), jan: (G.parseExpiry(['유통기한 12.30'], '2027-01-05') || {}).date,
+      ny: v('우유 내년 1월 3일까지'), each: v('우유 2개 3천원씩'), house: ['휴지 30롤', '물티슈', '주방세제', '키친타월', '건전지', '섬유유연제', '우유비누'].map(c).join(), eat: ['우유', '신라면봉지', '대파', '양파', '딸기'].map(c).join(),
+      rc: G.parseReceipt(['이마트', '2026-12-28', '서울우유 1L 2,980', '휴지 30롤 15,900', '주방세제 4,500'], t).items.map((x) => x.name + ':' + x.cat + ':' + x.matched).join('|'), liq: ['서울우유', '초코우유', '간장', '우유식빵', '커피믹스', '삼겹살', '간장게장'].map((x) => +G.isLiquid(x)).join('') }; });
+  ok('연도 없는 기한', g.d1 === '2026-12-30' && g.d2 === '2027-01-03' && g.d3 === '2027-01-05' && g.d4 === '2027-02-01' && g.jan === '2026-12-30' && g.d7 === '2027-01-10', g);
+  ok('기한이 아닌 숫자는 그대로 안 읽음', !g.d5 && !g.d6 && !g.d8, g); ok('말: 내년', g.ny.name === '우유' && g.ny.due === '2027-01-03', g.ny); ok('말: 씩', g.each.name === '우유' && g.each.qty === 2 && g.each.price === 6000, g.each);
+  ok('생필품 구분', !/food|,,/.test(g.house) && g.house.split(',').every((x) => x === 'daily'), g.house); ok('음식은 음식', g.eat.split(',').every((x) => x === 'food'), g.eat); ok('영수증 휴지·세제', /휴지[^|]*:daily:true/.test(g.rc) && /주방세제:daily:true/.test(g.rc) && /우유[^|]*:food/.test(g.rc), g.rc); ok('액체 구분', g.liq === '1110000', g.liq);
+  await p.click('[data-search]'); await p.fill('#q', '김치찌개'); await p.waitForTimeout(250); await p.locator('[data-rq]').first().click(); await p.waitForTimeout(250); ok('찾기에서 레시피 열림', /김치찌개/.test(await p.locator('.sheet h2').innerText()), 1);
+  await p.click('.sheet [data-x]'); await p.waitForTimeout(250); ok('닫으면 찾기로', await p.locator('#q').inputValue().catch(() => '') === '김치찌개', 1);
+  await p.fill('#q', '둘째 화요일'); await p.waitForTimeout(250); ok('쉬는 날 메모로 찾기', await p.locator('[data-plq]').count() === 1, 1); await p.end('찾기');
+  p = await open(base({ items: [food('i1', '두부')], shop: [{ id: 's1', name: '양파', cat: 'food' }] })); await p.click('#fab'); await p.waitForTimeout(300); await p.fill('#qa-name', '모름'); await p.press('#qa-name', 'Enter'); await p.waitForSelector('#f-name', { timeout: 3000 });
+  await p.fill('#f-name', '매일우유'); await p.evaluate(() => { document.querySelector('#f-pbox').open = true; }); ok('우유는 ml', await p.locator('#f-u2').inputValue() === 'ml', 1);
+  await p.fill('#f-amt', '1'); await p.click('[data-big]'); ok('1ml → 1L', await p.locator('#f-u2').inputValue() === 'L' && !(await p.locator('[data-big]').count()), 1);
+  await p.selectOption('#f-u2', '개'); await p.fill('#f-amt', ''); await p.fill('#f-name', '간장'); ok('고른 단위 유지', await p.locator('#f-u2').inputValue() === '개', 1); await p.evaluate(() => window.onBackKey()); await p.end('용량');
+  p = await open(base({ items: [food('i1', '두부')], shop: [{ id: 's1', name: '양파', cat: 'food' }] })); await p.click('[data-shop]'); await p.waitForTimeout(200);
+  const bx = await p.locator('[data-shdel]').first().boundingBox(); ok('빼기 48px', bx.width >= 48 && bx.height >= 48, bx); await p.evaluate(() => window.onBackKey());
+  for (const th of ['light', 'dark']) { const r = await p.evaluate((t) => { document.documentElement.dataset.theme = t; const d = document.createElement('div'); d.style.background = 'var(--card)'; d.innerHTML = '<div class="pcgrid"><span class="wd sun">일</span><span class="wd sat">토</span></div><button class="chip quick">+</button>'; document.body.append(d);
+    const L = (c) => { const a = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }, K = (a, z) => { const x = [L(a), L(z)].sort((m, n) => n - m); return (x[0] + .05) / (x[1] + .05); };
+    const S = (e) => getComputedStyle(e), bg = S(d).backgroundColor, q = d.querySelector('.chip'), o = [K(S(d.querySelector('.sun')).color, bg), K(S(d.querySelector('.sat')).color, bg), K(S(q).color, S(q).backgroundColor)]; d.remove(); return o; }, th); ok('글자 대비 4.5 이상 ' + th, r.every((x) => x >= 4.5), r); }
+  await p.end('접근성');
   await b.close(); console.log(bad ? '실패 ' + bad + '개' : '모두 통과'); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('❌ 중단', e.message.slice(0, 600)); process.exit(1); });
